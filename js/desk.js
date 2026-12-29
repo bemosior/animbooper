@@ -4,7 +4,8 @@
 const LESSONS = [
   { page: 'index.html', name: 'It’s alive!' },
   { page: 'lesson2.html', name: 'Mind the gaps' },
-  { page: 'lesson3.html', name: 'Wait for it' }
+  { page: 'lesson3.html', name: 'Wait for it' },
+  { page: 'lesson4.html', name: 'Everything swings' }
 ];
 function Desk(L) {
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" class="defs" aria-hidden="true">

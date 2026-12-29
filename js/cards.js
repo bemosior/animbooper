@@ -56,5 +56,24 @@ const Cards = {
     ],
     twists: ['Only change the eyes.', 'Take out one drawing and make the rest do more.', 'Make one hold twice as long as feels right.', 'Fit it all into twelve beats.',
       'One line per drawing.', 'Add one drawing that lasts a single beat.', 'Tell the same scene with only two drawings.', 'Swap your longest hold with your shortest.']
+  },
+  // Lesson four: want = the kinds of path that suit the flight (see KINDS in lesson4.js).
+  4: {
+    moods: [
+      { name: 'a leaf coming down', want: ['wave'], tip: 'Slow down at the end of each swing, by bunching the drawings there.' },
+      { name: 'a fish leaping out of a pond', want: ['hill'], tip: 'Tilt it nose up on the way up, and nose down on the way back.' },
+      { name: 'a bee that can’t decide', want: ['loop', 'wave', 'zigzag'], tip: 'Make one curl tight and the next one wide.' },
+      { name: 'a cannonball', want: ['hill'], tip: 'Start with big gaps, and bunch them near the top.' },
+      { name: 'a skateboarder in a half-pipe', want: ['dip'], tip: 'Biggest gaps at the bottom, where it’s fastest.' },
+      { name: 'a paper aeroplane showing off', want: ['loop'], tip: 'Keep the loop round, and let it carry on somewhere afterwards.' },
+      { name: 'a pinball', want: ['zigzag', 'vee'], tip: 'Keep the lines dead straight between hits.' },
+      { name: 'a duck gliding down to a pond', want: ['dip', 'bend', 'wave'], tip: 'Drop steeply at first, then flatten out over the water.' },
+      { name: 'a marble in a very straight pipe', want: ['straight'], tip: 'Enjoy it. Almost nothing else moves like this.' },
+      { name: 'a ghost drifting about', want: ['wave', 'loop', 'bend'], tip: 'Make every curve wide and lazy, with small gaps.' },
+      { name: 'a ball thrown at a wall', want: ['vee', 'zigzag'], tip: 'Squash it flat in the drawing where it hits.' },
+      { name: 'going round a plughole', want: ['loop'], tip: 'Make the circle smaller as it goes.' }
+    ],
+    twists: ['Tilt it to face the way it’s going.', 'Start at the bottom of the page.', 'Go right to left.', 'Leave the page and come back.',
+      'Give it a tail that follows behind.', 'Shrink it as it gets further away.', 'One line per drawing.', 'Turn the light table off.']
   }
 };

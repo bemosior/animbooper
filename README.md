@@ -10,6 +10,7 @@ Learn animation by drawing it. Open `index.html` in a browser; there is nothing 
 - `js/lesson1.js`: "It's alive!", about differences between drawings
 - `js/lesson2.js`: "Mind the gaps", about spacing
 - `js/lesson3.js`: "Wait for it", about timing
+- `js/lesson4.js`: "Everything swings", about arcs
 - `css/style.css`: all styling
 
 Drawings are kept in the browser's local storage.
