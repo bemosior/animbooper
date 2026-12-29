@@ -7,7 +7,8 @@ const LESSONS = [
   { page: 'lesson3.html', name: 'Wait for it' },
   { page: 'lesson4.html', name: 'Everything swings' },
   { page: 'lesson5.html', name: 'Boing!' },
-  { page: 'lesson6.html', name: 'Ready, steady…' }
+  { page: 'lesson6.html', name: 'Ready, steady…' },
+  { page: 'lesson7.html', name: 'The tail end' }
 ];
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 function Desk(L) {
@@ -354,10 +355,12 @@ function Desk(L) {
     if (next < 0 && !calm) play();
   }
   function deal(fresh) {
-    if (fresh) st.c = L.third(api);
     const left = MOODS.map((_, i) => i).filter(i => i !== st.mood && !st.seen.includes(i));
     const pool = left.length ? left : MOODS.map((_, i) => i).filter(i => i !== st.mood);
-    st.mood = pool[Math.random() * pool.length | 0]; st.twist = null; save();
+    st.mood = pool[Math.random() * pool.length | 0]; st.twist = null;
+    if (fresh) st.c = L.third(api);
+    else if (L.dealt) L.dealt(api);
+    save();
   }
   function keep() {
     const t = T(), r = L.read(api, t); if (!r) return;

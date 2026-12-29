@@ -113,5 +113,24 @@ const Cards = {
     ],
     twists: ['Wind up, then don’t go.', 'Use two wind-ups before the real one.', 'Let the eyes go first.', 'Make the action smaller than the wind-up.',
       'Hold the wind-up twice as long.', 'Go right to left.', 'Add a puff of dust where it was.', 'One line per drawing.']
+  },
+  // Lesson seven: want = how the loose part should behave (see KINDS in lesson7.js); go = how the body moves.
+  7: {
+    moods: [
+      { name: 'wearing a very long scarf', want: ['whip', 'loose'], go: 'run', tip: 'Let the scarf stream straight out behind, then flop past when it stops.' },
+      { name: 'growing big floppy ears', want: ['loose', 'whip'], go: 'hop', tip: 'Ears go down as it goes up, and up as it comes down.' },
+      { name: 'proud of its enormous quiff', want: ['loose', 'swing'], go: 'run', tip: 'Let the hair tip forwards when it stops, then spring back.' },
+      { name: 'holding a balloon on a string', want: ['loose', 'whip', 'trail'], go: 'run', tip: 'The balloon catches up slowly, and drifts past before it settles.' },
+      { name: 'wearing a heroic cape', want: ['whip', 'loose'], go: 'drop', tip: 'Send the cape straight up as it falls, then let it settle after the landing.' },
+      { name: 'carrying a fishing rod', want: ['swing', 'loose'], go: 'run', tip: 'Keep the handle still and bend only the tip.' },
+      { name: 'wearing a jelly as a hat', want: ['swing', 'loose'], go: 'drop', tip: 'Squash the jelly after the body has already landed.' },
+      { name: 'wearing a tin helmet', want: ['stiff'], go: 'hop', tip: 'Trace it exactly. Hard things don’t lag behind.' },
+      { name: 'trailing a tail made of spaghetti', want: ['whip', 'loose'], go: 'hop', tip: 'Make a wave that travels down it, one drawing at a time.' },
+      { name: 'wearing its hair in a ponytail', want: ['loose', 'whip'], go: 'hop', tip: 'The top follows straight away. The end takes its time.' },
+      { name: 'sticking its tongue out', want: ['whip', 'loose'], go: 'run', tip: 'Let it fly back along the cheek, then slap forwards.' },
+      { name: 'wearing a bobble hat', want: ['loose', 'swing'], go: 'drop', tip: 'The hat stops with the head. The bobble doesn’t.' }
+    ],
+    twists: ['Make it twice as long.', 'Give it two of them.', 'Let it keep going after everything else has stopped.', 'Make it heavy, so it’s slow to start and slow to stop.',
+      'Put something on the end of it.', 'Make it hit the blob at the end.', 'Change the face when it stops.', 'Use only one line per drawing.']
   }
 };
