@@ -4,6 +4,7 @@ Learn animation by drawing it. Open `index.html` in a browser; there is nothing 
 
 - `js/ink.js`: brush, light table, drawing cache, and the measure of how different two drawings are
 - `js/desk.js`: the flipbook every lesson shares (tools, playback, saving, sketchbook)
+- `js/gif.js`: turns a flipbook into an animated GIF, in the browser
 - `js/cards.js`: the mood and journey decks
 - `js/lesson1.js`: "It's alive!", about differences between drawings
 - `js/lesson2.js`: "Mind the gaps", about spacing

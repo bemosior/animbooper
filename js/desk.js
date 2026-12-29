@@ -309,6 +309,29 @@ function Desk(L) {
     setTimeout(() => b.replaceChildren(), 700);
   }
 
+  /* ---------- taking it with you ---------- */
+  // Repeated beats become longer holds, so the GIF keeps the same rhythm as the page.
+  function exportGif(name, frames, fps, lesson) {
+    const c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true });
+    c.width = Ink.W; c.height = Ink.H;
+    let clock = 0, last = -1;
+    const pages = [];
+    rests(frames.length, lesson).forEach((i, beat) => {
+      const end = Math.round((beat + 1) * 100 / fps), delay = end - clock;
+      clock = end;
+      if (i === last) { pages[pages.length - 1].delay += delay; return; }
+      last = i;
+      k.fillStyle = '#fdfeff'; k.fillRect(0, 0, c.width, c.height);
+      k.drawImage(Ink.bitmap(frames[i], SCALE), 0, 0, c.width, c.height);
+      pages.push({ data: k.getImageData(0, 0, c.width, c.height).data, delay });
+    });
+    const a = document.createElement('a'), url = URL.createObjectURL(gif(pages, c.width, c.height));
+    a.href = url;
+    a.download = (name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'flipbook') + '.gif';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   /* ---------- moving through the lesson ---------- */
   const copy = s => ({ s: s.map(x => x), back: [], fwd: [] });
   function enter(k) {
@@ -383,6 +406,10 @@ function Desk(L) {
     const also = [];
     if (done) {
       if (st.at !== 'c' && !t.kept) also.push(button('Keep it', keep));
+      also.push(button('Save as GIF', () => {
+        exportGif(L.read(api, t).name, drawn(t).map(f => f.s), t.fps, L.number);
+        toast('Your GIF is on its way to your downloads.');
+      }));
       also.push(button('Redraw it', () => stop(L.redraw[st.at])));
       if (st.at === 'c' && !t.kept) also.push(button('Different ' + L.card, () => { deal(); render(); }));
       if (L.extras) also.push(...L.extras(api, button));
@@ -487,6 +514,7 @@ function Desk(L) {
           if (k.lesson !== L.number) { location.href = LESSONS[k.lesson - 1].page + '#copy=' + k.id; return; }
           resume = false; $('sketchbook').close(); borrow(k);
         }, k.lesson === L.number && unkept() ? 'Replaces your unkept one. Sure?' : ''),
+        button('Save as GIF', () => exportGif(k.name, k.frames, k.fps, k.lesson)),
         button('Delete', () => { book = book.filter(x => x !== k); saveBook(); fillBook(); render(); }, 'Delete for good?'));
       li.append(c, name, p, row);
       return li;
