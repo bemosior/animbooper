@@ -438,6 +438,7 @@ function Desk(L) {
     return s;
   }
   function strip() {
+    $('strip').classList.toggle('many', L.max > 8);
     const fs = T().frames, focus = document.activeElement && document.activeElement.dataset.frame;
     $('strip').replaceChildren(...fs.map((f, i) => {
       const li = document.createElement('li'), b = document.createElement('button'), c = document.createElement('canvas'), num = document.createElement('b');

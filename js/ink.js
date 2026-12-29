@@ -141,7 +141,7 @@ const Ink = (() => {
       { t: 'ink', c, p: [376, 372, 7, 392, 383, 8, 410, 383, 8, 424, 370, 7] }
     ];
   }
-  function retrace(drawing, sx = 1, sy = 1) {
+  function retrace(drawing, sx = 1, sy = 1, wobble = 1) {
     const m = info(drawing); if (!m) return starter();
     const cx = m.box.x + m.box.w / 2, base = m.box.y + m.box.h, r = () => Math.random() * 6.28;
     const k = [r(), r(), r(), r()];
@@ -150,11 +150,20 @@ const Ink = (() => {
         const j = i % 3; if (j === 2) return v;
         const x = p[i - j], y = p[i - j + 1];
         return Math.round(j === 0
-          ? cx + (x - cx) * sx + 5 * Math.sin(y * 0.021 + k[0]) + 3 * Math.sin(x * 0.034 + k[1])
-          : base + (y - base) * sy + 5 * Math.sin(x * 0.019 + k[2]) + 3 * Math.sin(y * 0.037 + k[3]));
+          ? cx + (x - cx) * sx + wobble * (5 * Math.sin(y * 0.021 + k[0]) + 3 * Math.sin(x * 0.034 + k[1]))
+          : base + (y - base) * sy + wobble * (5 * Math.sin(x * 0.019 + k[2]) + 3 * Math.sin(y * 0.037 + k[3])));
       })
     }));
   }
 
-  return { W, H, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter };
+  // The same drawing, sized to height h (or kept, if null), standing at (cx, base).
+  function place(drawing, cx, base, h) {
+    const { box } = info(drawing), k = h ? Math.min(h / box.h, h * 1.5 / box.w) : 1;
+    return drawing.map(s => ({
+      t: s.t, c: s.c, p: s.p.map((v, i) => i % 3 === 0 ? Math.round(cx + (v - box.x - box.w / 2) * k)
+        : i % 3 === 1 ? Math.round(base + (v - box.y - box.h) * k) : +Math.max(3, v * k).toFixed(1))
+    }));
+  }
+
+  return { W, H, place, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter };
 })();
