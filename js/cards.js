@@ -170,5 +170,24 @@ const Cards = {
     ],
     twists: ['Paint the background in one colour only.', 'Never show the whole face.', 'Look down on everything from above.', 'Put it right at the edge of the page.',
       'Have it look at something we can’t see.', 'Use only two shots.', 'Leave more than half of every page empty.', 'Hide something in the background.']
+  },
+  // Lesson ten: want = how far to push it, from 0 (barely) to 3 (off the page).
+  10: {
+    moods: [
+      { name: 'biting into a lemon', want: [2, 3], tip: 'Shrink the whole face towards the middle, until it’s nearly a dot.' },
+      { name: 'seeing a very small spider', want: [2, 3], tip: 'The smaller the spider, the bigger the reaction.' },
+      { name: 'pretending it isn’t scared', want: [0, 1], tip: 'Change one tiny thing, like an eye that looks away.' },
+      { name: 'smelling something wonderful', want: [2, 1], tip: 'Let the nose lead and stretch the rest out after it.' },
+      { name: 'yawning', want: [2, 3], tip: 'Make the mouth so big that there’s hardly any blob left round it.' },
+      { name: 'trying not to laugh', want: [1, 0], tip: 'Keep the outside still and let the cheeks do the work.' },
+      { name: 'getting the hiccups', want: [1, 2], tip: 'Squash, then stretch right off the floor.' },
+      { name: 'furious about a sock', want: [2, 3], tip: 'Get wider and lower, then go off like a volcano.' },
+      { name: 'carrying far too many shopping bags', want: [2], tip: 'Stretch the arms all the way to the ground.' },
+      { name: 'winning a very important game of cards', want: [0, 1], tip: 'The smallest smile you can draw. Then half of that.' },
+      { name: 'hearing its favourite song', want: [2, 3], tip: 'Let the song bend the whole body, not just the mouth.' },
+      { name: 'late for its own birthday', want: [3, 2], tip: 'Go right off the edge of the page.' }
+    ],
+    twists: ['Exaggerate only the hands.', 'Get smaller, not bigger.', 'Keep the eyes exactly the same.', 'Go off two edges at once.',
+      'Use a colour for the biggest moment only.', 'Make the first drawing even calmer.', 'One line per drawing.', 'Go so far that it isn’t a blob any more.']
   }
 };
