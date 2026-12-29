@@ -6,8 +6,10 @@ const LESSONS = [
   { page: 'lesson2.html', name: 'Mind the gaps' },
   { page: 'lesson3.html', name: 'Wait for it' },
   { page: 'lesson4.html', name: 'Everything swings' },
-  { page: 'lesson5.html', name: 'Boing!' }
+  { page: 'lesson5.html', name: 'Boing!' },
+  { page: 'lesson6.html', name: 'Ready, steady…' }
 ];
+const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 function Desk(L) {
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" class="defs" aria-hidden="true">
   <filter id="b1"><feTurbulence baseFrequency=".03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
@@ -94,9 +96,11 @@ function Desk(L) {
   let st = { at: 'a', a: L.first(take), b: null, c: null, woke: false, mood: 0, twist: null, seen: [], sound: true };
   let cur = 0, playing = false, frozen = false, tool = 'ink', lamp = true;
   const colour = { ink: '#1d1b4c', paint: '#ffd02e' };
+  // A page can arrive with something already on it (`base` strokes); it still counts as empty until you add to it.
+  const empty = f => f.s.length <= (f.base || 0) || Ink.blank(f.s);
   const T = () => st[st.at];
   const F = () => T().frames[cur];
-  const drawn = t => t.frames.filter(f => !Ink.blank(f.s));
+  const drawn = t => t.frames.filter(f => !empty(f));
   const whole = t => drawn(t).length === t.frames.length;
 
   try {
@@ -123,7 +127,7 @@ function Desk(L) {
   openStore();
   delete st.book;
 
-  const slim = t => t && { ...t, frames: t.frames.map(f => ({ s: f.s, hold: f.hold })) };
+  const slim = t => t && { ...t, frames: t.frames.map(f => ({ s: f.s, hold: f.hold, base: f.base, note: f.note })) };
   function store(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch (e) { toast('This browser couldn’t save that. Your drawings will last until you close the page.'); return false; }
@@ -338,7 +342,7 @@ function Desk(L) {
   }
 
   /* ---------- moving through the lesson ---------- */
-  const copy = s => ({ s: s.map(x => x), back: [], fwd: [] });
+  const copy = (s, more) => ({ s: s.map(x => x), back: [], fwd: [], ...more });
   function enter(k) {
     if (stroke) return;
     // Rebuild while neither breath is drawn, in case the first blob has changed since.
@@ -360,7 +364,7 @@ function Desk(L) {
     const mood = st.at === 'c' ? st.mood : null;
     openStore();
     book.unshift({ id: Date.now(), lesson: L.number, name: r.name, mood, fps: t.fps, frames: drawn(t).map(f => f.s),
-      ...(L.reel && { reel: reel() }), ...(L.holds && { holds: drawn(t).map(f => f.hold) }) });
+      ...(L.reel && { reel: reel() }), ...(L.holds && { holds: drawn(t).map(f => f.hold) }), ...(drawn(t).some(f => f.base) && { bases: drawn(t).map(f => f.base) }) });
     if (mood !== null && !st.seen.includes(mood)) st.seen.push(mood);
     t.kept = true;
     if (save() && saveBook()) toast(`${r.name} is in your sketchbook.`);
@@ -390,7 +394,7 @@ function Desk(L) {
     const here = fromStart ? -1 : order.indexOf(cur);
     for (let i = 1; i <= n; i++) {
       const k = order[(here + i) % n];
-      if ((fromStart || k !== cur) && Ink.blank(fs[k].s)) return k;
+      if ((fromStart || k !== cur) && empty(fs[k])) return k;
     }
     return -1;
   }
@@ -411,7 +415,7 @@ function Desk(L) {
     if ($('text').textContent !== text) $('text').textContent = text;
     if ($('more').textContent !== more) $('more').textContent = more;
     $('go').textContent = label; $('go').onclick = act || advance;
-    $('go').disabled = !act && Ink.blank(F().s);
+    $('go').disabled = !act && empty(F());
 
     const also = [];
     if (done) {
@@ -422,10 +426,10 @@ function Desk(L) {
       }));
       also.push(button('Redraw it', () => stop(L.redraw[st.at])));
       if (st.at === 'c' && !t.kept) also.push(button('Different ' + L.card, () => { deal(); render(); }));
-      if (st.at === 'c' && t.kept && LESSONS[L.number]) also.push(button('On to lesson ' + ['one', 'two', 'three', 'four', 'five'][L.number], () => { location.href = LESSONS[L.number].page; }));
+      if (st.at === 'c' && t.kept && LESSONS[L.number]) also.push(button('On to lesson ' + WORDS[L.number], () => { location.href = LESSONS[L.number].page; }));
       if (L.extras) also.push(...L.extras(api, button));
     } else {
-      if (Ink.blank(F().s)) also.push(button('Draw this one for me', help));
+      if (empty(F())) also.push(button('Draw this one for me', help));
       if (st.at === 'c') {
         also.push(button('Different ' + L.card, () => { deal(); render(); }));
         also.push(button(st.twist === null ? 'Add a twist' : 'Different twist', () => {
@@ -449,9 +453,9 @@ function Desk(L) {
     [...$('swatches').children].forEach(b => { b.disabled = tool === 'erase'; b.setAttribute('aria-pressed', b.dataset.c === colour[tool]); });
     $('undo').disabled = playing || !F().back.length;
     $('redo').disabled = playing || !F().fwd.length;
-    $('clear').disabled = playing || !F().s.length;
+    $('clear').disabled = playing || F().s.length <= (F().base || 0);
     $('light').setAttribute('aria-pressed', lamp);
-    $('hint').hidden = playing || !Ink.blank(F().s) || cur > 0 || st.at !== 'a' || !L.hint;
+    $('hint').hidden = playing || !empty(F()) || cur > 0 || st.at !== 'a' || !L.hint;
     // Before the first wake-up, the preview would spoil the surprise.
     $('peek').hidden = playing || !st.woke || n < 2 || calm;
     $('play').disabled = n < 2 || (st.at === 'a' && !st.woke);
@@ -486,7 +490,7 @@ function Desk(L) {
       if (f.s.length) c.getContext('2d').drawImage(Ink.bitmap(f.s, SCALE), 0, 0, 168, 126);
       num.textContent = i + 1;
       b.dataset.frame = i; b.append(c, num);
-      b.setAttribute('aria-label', `Drawing ${i + 1}${Ink.blank(f.s) ? ', blank' : ''}`);
+      b.setAttribute('aria-label', `Drawing ${i + 1}${empty(f) ? ', still to draw' : ''}`);
       if (i === cur && !playing) b.setAttribute('aria-current', 'true');
       b.disabled = !!L.locked && L.locked(api, i);
       b.onclick = () => go(i);
@@ -573,7 +577,7 @@ function Desk(L) {
   function borrow(k) {
     // There-and-back loops become plain one-way flipbooks, so every drawing can be changed.
     const order = L.unroll && k.mood === null && k.reel ? k.reel.filter((x, i, r) => x !== r[i - 1]) : k.frames.map((_, i) => i);
-    st.c = { frames: order.map(i => ({ ...copy(k.frames[i]), hold: k.holds && k.holds[i] })), fps: k.fps, kept: true };
+    st.c = { frames: order.map(i => copy(k.frames[i], { hold: k.holds && k.holds[i], base: k.bases && k.bases[i] })), fps: k.fps, kept: true };
     if (k.mood !== null) st.mood = k.mood;
     st.at = 'c'; st.woke = true;
     if (L.adopt) L.adopt(api, k);
@@ -599,19 +603,19 @@ function Desk(L) {
   document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => pick(b.dataset.tool));
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => enter(b.dataset.take));
   $('undo').onclick = undo; $('redo').onclick = redo; $('light').onclick = light;
-  $('clear').onclick = () => commit([]);
+  $('clear').onclick = () => commit(F().s.slice(0, F().base || 0));
   $('play').onclick = () => playing ? stop() : play();
   $('fps').oninput = e => { T().fps = +e.target.value; T().kept = false; save(); render(); };
   $('sound').onclick = () => { st.sound = !st.sound; save(); render(); pip(523); };
   $('book').onclick = openBook; $('shut').onclick = () => $('sketchbook').close();
   const insert = f => { T().frames.splice(cur + 1, 0, f); T().kept = false; save(); go(cur + 1); };
-  $('addBlank').onclick = () => insert(copy([]));
-  $('addCopy').onclick = () => insert(copy(F().s));
+  $('addBlank').onclick = () => insert(copy(F().s.slice(0, F().base || 0), { base: F().base }));
+  $('addCopy').onclick = () => insert(copy(F().s, { base: F().base }));
   let sureTimer;
   $('remove').onclick = e => {
     const b = e.currentTarget, reset = () => { b.armed = false; b.textContent = 'Remove this one'; };
     clearTimeout(sureTimer);
-    if (!Ink.blank(F().s) && !b.armed) { b.armed = true; b.textContent = 'Sure? Press again'; sureTimer = setTimeout(reset, 3500); return; }
+    if (!empty(F()) && !b.armed) { b.armed = true; b.textContent = 'Sure? Press again'; sureTimer = setTimeout(reset, 3500); return; }
     reset(); T().frames.splice(cur, 1); T().kept = false; save(); go(cur);
   };
   addEventListener('keydown', e => {
@@ -636,7 +640,7 @@ function Desk(L) {
   const api = {
     get st() { return st; }, get cur() { return cur; }, get playing() { return playing; }, get mood() { return MOODS[st.mood]; },
     get done() { return playing && whole(T()); }, get twist() { return st.twist === null ? '' : 'Twist: ' + TWISTS[st.twist]; },
-    T, F, take, copy, drawn, rests, nextBlank, enter, keep, reset, pip,
+    T, F, take, copy, empty, drawn, rests, nextBlank, enter, keep, reset, pip,
     another() { deal(true); go(Math.max(0, nextBlank(true))); }
   };
 

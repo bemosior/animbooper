@@ -126,6 +126,41 @@ const Ink = (() => {
     return (one(A, B) + one(B, A)) / 2 * CELL;
   }
 
+  /* The drawing as a solid shadow. Whatever the outside can't reach is inside; lines are
+     thickened first, so a small gap in an outline doesn't let the light in. */
+  const shadows = new WeakMap();
+  function shadow(drawing, colour = '#1d1b4c') {
+    if (shadows.has(drawing)) return shadows.get(drawing);
+    const m = info(drawing); if (!m) return null;
+    const out = new Uint8Array(GW * GH), queue = [], WALL = 2.1;
+    const visit = i => { if (!out[i] && m.dist[i] > WALL) { out[i] = 1; queue.push(i); } };
+    for (let x = 0; x < GW; x++) { visit(x); visit((GH - 1) * GW + x); }
+    for (let y = 0; y < GH; y++) { visit(y * GW); visit(y * GW + GW - 1); }
+    while (queue.length) {
+      const i = queue.pop(), x = i % GW;
+      if (x) visit(i - 1); if (x < GW - 1) visit(i + 1);
+      if (i >= GW) visit(i - GW); if (i < GW * (GH - 1)) visit(i + GW);
+    }
+    // Give back the thickness, from the outside in.
+    for (let pass = 0; pass < 3; pass++) {
+      const was = out.slice();
+      for (let i = 0; i < GW * GH; i++) if (!was[i] && m.dist[i] > 0.5) {
+        const x = i % GW;
+        if ((x && was[i - 1]) || (x < GW - 1 && was[i + 1]) || was[i - GW] || was[i + GW] || !x || x === GW - 1 || i < GW || i >= GW * (GH - 1)) out[i] = 1;
+      }
+    }
+    const small = document.createElement('canvas'), k = small.getContext('2d'); small.width = GW; small.height = GH;
+    const px = k.createImageData(GW, GH), cells = [];
+    for (let i = 0; i < GW * GH; i++) if (!out[i]) { px.data[i * 4 + 3] = 255; cells.push(i); }
+    k.putImageData(px, 0, 0);
+    const c = canvas(1);
+    c.g.drawImage(small, 0, 0, W, H); c.g.drawImage(ghost(drawing, 1, colour), 0, 0, W, H);
+    c.g.globalCompositeOperation = 'source-in'; c.g.fillStyle = colour; c.g.fillRect(0, 0, W, H);
+    const hit = { c: c.c, cells, box: m.box, cell: CELL, across: GW };
+    shadows.set(drawing, hit);
+    return hit;
+  }
+
   /* The helping hand: a starter blob, and a wobbly retrace of any drawing. */
   function starter() {
     const ring = [], bumps = [Math.random() * 6, Math.random() * 6];
@@ -165,5 +200,5 @@ const Ink = (() => {
     }));
   }
 
-  return { W, H, place, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter };
+  return { W, H, place, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter, shadow };
 })();

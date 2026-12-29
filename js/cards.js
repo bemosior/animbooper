@@ -94,5 +94,24 @@ const Cards = {
     ],
     twists: ['Give it a face that reacts.', 'Make it land on something.', 'Bounce it from right to left.', 'Add one drawing where it’s ridiculously stretched.',
       'Give it a tail.', 'Have it stop just before the edge.', 'Swap the material halfway across.', 'One line per drawing.']
+  },
+  // Lesson six: want = how big a wind-up suits the action (see KINDS in lesson6.js).
+  6: {
+    moods: [
+      { name: 'about to leap over a puddle', want: ['big', 'small'], tip: 'Sink down and back before it goes up and over.' },
+      { name: 'a cat that’s seen a laser pointer', want: ['big', 'huge'], tip: 'Get lower and lower, then hold it there.' },
+      { name: 'throwing a custard pie', want: ['big', 'huge'], tip: 'Lean so far back that it nearly falls over.' },
+      { name: 'leaving a boring party', want: ['small', 'big'], tip: 'One tiny glance at the door is a wind-up too.' },
+      { name: 'about to sneeze', want: ['huge', 'big'], tip: 'Breathe in and get taller, before it all comes down.' },
+      { name: 'a frog that’s spotted a fly', want: ['small', 'none'], tip: 'Barely move at all, then shoot across the page.' },
+      { name: 'diving off the top board', want: ['big', 'huge'], tip: 'Go up on tiptoes before it goes down.' },
+      { name: 'startled by a balloon popping', want: ['none'], tip: 'Real surprises have no wind-up. Go from still to flying in one drawing.' },
+      { name: 'pulling an enormous carrot out of the ground', want: ['huge', 'big'], tip: 'Hold the strain for longer than feels sensible.' },
+      { name: 'pressing a button it shouldn’t', want: ['small', 'big'], tip: 'Pull back a little first, as if it’s thinking about it.' },
+      { name: 'a rocket', want: ['big', 'small'], tip: 'Sink into the ground slightly before lift-off.' },
+      { name: 'charging like a very small bull', want: ['big', 'huge'], tip: 'Shuffle backwards before it goes forwards.' }
+    ],
+    twists: ['Wind up, then don’t go.', 'Use two wind-ups before the real one.', 'Let the eyes go first.', 'Make the action smaller than the wind-up.',
+      'Hold the wind-up twice as long.', 'Go right to left.', 'Add a puff of dust where it was.', 'One line per drawing.']
   }
 };
