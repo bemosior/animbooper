@@ -132,5 +132,24 @@ const Cards = {
     ],
     twists: ['Make it twice as long.', 'Give it two of them.', 'Let it keep going after everything else has stopped.', 'Make it heavy, so it’s slow to start and slow to stop.',
       'Put something on the end of it.', 'Make it hit the blob at the end.', 'Change the face when it stops.', 'Use only one line per drawing.']
+  },
+  // Lesson eight: want = how the last pose should read: open (limbs out) or closed (all tucked in).
+  8: {
+    moods: [
+      { name: 'waiting for a bus, and here it comes', want: 'open', tip: 'Droop the first pose more, so the last one has further to go.' },
+      { name: 'hearing its name called out for a prize', want: 'open', tip: 'Get both arms well above its head, with sky between them.' },
+      { name: 'realising it’s come out in its pyjamas', want: 'closed', tip: 'Fold everything inwards: arms across, knees together.' },
+      { name: 'a statue that comes to life', want: 'open', tip: 'Keep the first pose perfectly upright, then break every straight line.' },
+      { name: 'losing its balloon', want: 'closed', tip: 'Start with the arm stretched up, and finish with it hanging.' },
+      { name: 'stepping barefoot on a toy brick', want: 'open', tip: 'One leg up, both arms out, and lean right back.' },
+      { name: 'a flower on a hot day', want: 'closed', tip: 'Curve the whole body over like a wilting stalk.' },
+      { name: 'finding the last biscuit', want: 'open', tip: 'Lift the biscuit right up, away from the body, so the shadow shows it.' },
+      { name: 'trying to look bigger than a goose', want: 'open', tip: 'Chest out, arms wide, up on its toes.' },
+      { name: 'caught in the rain', want: 'closed', tip: 'Pull the head down into the shoulders.' },
+      { name: 'finally sitting down after a long day', want: 'closed', tip: 'Let gravity win. Everything slides towards the floor.' },
+      { name: 'playing the last note of a guitar solo', want: 'open', tip: 'Lean back so far that the line of the body is nearly flat.' }
+    ],
+    twists: ['No face at all.', 'Only curved lines.', 'Only straight lines.', 'Give it very long arms.',
+      'Fit the last pose right into one corner.', 'Use only two poses.', 'Give it something to hold.', 'Turn it to face the other way.']
   }
 };
