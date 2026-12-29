@@ -85,7 +85,6 @@
     extras(d, button) {
       const out = [];
       if (d.st.at === 'a') out.push(button('Start a new blob', d.reset, 'This clears the lesson. Sure?'));
-      if (d.st.at === 'c' && d.T().kept) out.push(button('On to lesson two', () => { location.href = LESSONS[1].page; }));
       return out;
     },
 

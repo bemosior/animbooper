@@ -84,6 +84,13 @@ figcaption { font-size: .9rem; margin-top: .25rem; }
 .strip.many svg { width: 18px; margin: 0 1px; }
 .strip.many svg path { stroke-width: 5; }
 .strip.many button[aria-current] { box-shadow: 0 0 0 3px var(--ink); }
+.strip li.now button[data-frame] { box-shadow: 0 0 0 4px var(--red); }
+.strip.held { gap: .6rem; }
+.strip.held li { flex-direction: column; }
+.hold { display: flex; align-items: center; }
+.hold span { min-width: 1.6em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.strip .hold button { background: none; width: 34px; height: 40px; font-size: 1.5rem; font-weight: 700; line-height: 1; border-radius: 12px; }
+.strip .hold button:hover:not(:disabled) { background: #ffffff70; }
 .speed { font-size: .9rem; line-height: 1.2; flex: none; width: 118px; }
 .speed input { width: 100%; height: 28px; accent-color: var(--ink); display: block; }
 .edits { display: flex; flex-wrap: wrap; }

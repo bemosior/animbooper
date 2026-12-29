@@ -3,7 +3,8 @@
    Each lesson has three takes: a and b are led, c is dealt from a deck of cards. */
 const LESSONS = [
   { page: 'index.html', name: 'It’s alive!' },
-  { page: 'lesson2.html', name: 'Mind the gaps' }
+  { page: 'lesson2.html', name: 'Mind the gaps' },
+  { page: 'lesson3.html', name: 'Wait for it' }
 ];
 function Desk(L) {
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" class="defs" aria-hidden="true">
@@ -120,7 +121,7 @@ function Desk(L) {
   openStore();
   delete st.book;
 
-  const slim = t => t && { ...t, frames: t.frames.map(f => ({ s: f.s })) };
+  const slim = t => t && { ...t, frames: t.frames.map(f => ({ s: f.s, hold: f.hold })) };
   function store(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch (e) { toast('This browser couldn’t save that. Your drawings will last until you close the page.'); return false; }
@@ -173,7 +174,7 @@ function Desk(L) {
     g.clearRect(0, 0, Ink.W, Ink.H);
     if (playing) {
       const s = reel(), i = s[beat % s.length];
-      if (L.stage && L.stage(g, api, i, SCALE)) return;
+      if (L.stage && L.stage(g, api, i, SCALE, beat)) return;
       g.drawImage(Ink.bitmap(drawn(T())[i].s, SCALE), 0, 0, Ink.W, Ink.H);
       return;
     }
@@ -248,7 +249,9 @@ function Desk(L) {
     const all = Array.from({ length: n }, (_, i) => i);
     return lesson === 1 || n < 2 ? all : [0, 0, ...all, n - 1, n - 1, n - 1, n - 1];
   };
-  const reel = () => rests(drawn(T()).length, L.number);
+  // Lessons with their own rhythm supply a reel; the rest is worked out from the lesson number.
+  const reel = () => L.reel ? L.reel(api, drawn(T())) : rests(drawn(T()).length, L.number);
+  const keptReel = k => k.reel || rests(k.frames.length, k.lesson);
   let beat = 0, clock = 0, since = 0;
   function loop(now) {
     const dt = Math.min(200, now - since); since = now;
@@ -265,7 +268,7 @@ function Desk(L) {
       }
     }
     if ($('sketchbook').open && !calm) flip(now);
-    if (dirty) { dirty = false; paint(); }
+    if (dirty) { dirty = false; paint(); if (playing) follow(); }
     requestAnimationFrame(loop);
   }
 
@@ -311,12 +314,12 @@ function Desk(L) {
 
   /* ---------- taking it with you ---------- */
   // Repeated beats become longer holds, so the GIF keeps the same rhythm as the page.
-  function exportGif(name, frames, fps, lesson) {
+  function exportGif(name, frames, fps, order) {
     const c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true });
     c.width = Ink.W; c.height = Ink.H;
     let clock = 0, last = -1;
     const pages = [];
-    rests(frames.length, lesson).forEach((i, beat) => {
+    order.forEach((i, beat) => {
       const end = Math.round((beat + 1) * 100 / fps), delay = end - clock;
       clock = end;
       if (i === last) { pages[pages.length - 1].delay += delay; return; }
@@ -354,11 +357,16 @@ function Desk(L) {
     const t = T(), r = L.read(api, t); if (!r) return;
     const mood = st.at === 'c' ? st.mood : null;
     openStore();
-    book.unshift({ id: Date.now(), lesson: L.number, name: r.name, mood, fps: t.fps, frames: drawn(t).map(f => f.s) });
+    book.unshift({ id: Date.now(), lesson: L.number, name: r.name, mood, fps: t.fps, frames: drawn(t).map(f => f.s),
+      ...(L.reel && { reel: reel() }), ...(L.holds && { holds: drawn(t).map(f => f.hold) }) });
     if (mood !== null && !st.seen.includes(mood)) st.seen.push(mood);
     t.kept = true;
     if (save() && saveBook()) toast(`${r.name} is in your sketchbook.`);
     pip(523, 0, 0.12); pip(784, 0.09, 0.22);
+    if (L.finale && mood !== null && st.seen.length === 1) {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => pip(f, 0.3 + i * 0.09, 0.25));
+      if (!calm) burst();
+    }
     render();
   }
 
@@ -407,11 +415,12 @@ function Desk(L) {
     if (done) {
       if (st.at !== 'c' && !t.kept) also.push(button('Keep it', keep));
       also.push(button('Save as GIF', () => {
-        exportGif(L.read(api, t).name, drawn(t).map(f => f.s), t.fps, L.number);
+        exportGif(L.read(api, t).name, drawn(t).map(f => f.s), t.fps, reel());
         toast('Your GIF is on its way to your downloads.');
       }));
       also.push(button('Redraw it', () => stop(L.redraw[st.at])));
       if (st.at === 'c' && !t.kept) also.push(button('Different ' + L.card, () => { deal(); render(); }));
+      if (st.at === 'c' && t.kept && LESSONS[L.number]) also.push(button('On to lesson ' + ['one', 'two', 'three', 'four', 'five'][L.number], () => { location.href = LESSONS[L.number].page; }));
       if (L.extras) also.push(...L.extras(api, button));
     } else {
       if (Ink.blank(F().s)) also.push(button('Draw this one for me', help));
@@ -445,6 +454,7 @@ function Desk(L) {
     $('peek').hidden = playing || !st.woke || n < 2 || calm;
     $('play').disabled = n < 2 || (st.at === 'a' && !st.woke);
     $('play').textContent = playing ? 'Stop' : 'Play';
+    document.querySelector('.speed').hidden = !!L.holds;
     $('fps').value = t.fps; $('fpsText').textContent = `${t.fps} drawings a second`;
     $('edits').hidden = st.at !== 'c' || playing;
     $('addBlank').disabled = $('addCopy').disabled = t.frames.length >= MAX;
@@ -466,7 +476,8 @@ function Desk(L) {
   }
   function strip() {
     $('strip').classList.toggle('many', L.max > 8);
-    const fs = T().frames, focus = document.activeElement && document.activeElement.dataset.frame;
+    $('strip').classList.toggle('held', !!L.holds);
+    const fs = T().frames, had = document.activeElement && document.activeElement.dataset, focus = had && had.frame, held = had && had.hold;
     $('strip').replaceChildren(...fs.map((f, i) => {
       const li = document.createElement('li'), b = document.createElement('button'), c = document.createElement('canvas'), num = document.createElement('b');
       c.width = 168; c.height = 126;
@@ -478,12 +489,47 @@ function Desk(L) {
       b.disabled = !!L.locked && L.locked(api, i);
       b.onclick = () => go(i);
       li.append(b);
-      if (L.loops || i < fs.length - 1) li.append(link(...L.link(f.s, fs[(i + 1) % fs.length].s)));
+      if (L.holds) li.append(holder(f, i));
+      else if (L.loops || i < fs.length - 1) li.append(link(...L.link(f.s, fs[(i + 1) % fs.length].s)));
       return li;
     }));
     const now = $('strip').querySelector('[aria-current]');
     if (now) $('strip').scrollLeft = now.offsetLeft - $('strip').offsetLeft - 60;
     if (focus !== undefined) { const b = $('strip').querySelector(`[data-frame="${focus}"]`); if (b) b.focus(); }
+    if (held) { const b = $('strip').querySelector(`[data-hold="${held}"]`); if (b) b.focus(); }
+    lit = -1; follow();
+  }
+
+  // Marks the drawing that's showing right now.
+  let lit = -1;
+  function follow() {
+    const r = playing && whole(T()) ? reel() : null, i = r ? r[beat % r.length] : -1;
+    if (i === lit) return;
+    lit = i;
+    [...$('strip').children].forEach((li, k) => li.classList.toggle('now', k === i));
+  }
+
+  // Lessons about timing: how many beats each drawing stays up.
+  const LONG = 24;
+  function holder(f, i) {
+    const box = document.createElement('div'), n = document.createElement('span'), set = by => {
+      const r = reel(), now = r[beat % r.length], into = playing ? beat % r.length - r.indexOf(now) : 0;
+      f.hold = Math.max(1, Math.min(LONG, f.hold + by)); T().kept = false;
+      // Stay on the drawing that's showing, so the change is felt and not seen as a jump.
+      if (playing) beat = reel().indexOf(now) + Math.min(into, reel().filter(x => x === now).length - 1);
+      dirty = true; pip(by > 0 ? 440 : 330, 0, 0.05); save(); render();
+    };
+    f.hold = f.hold || L.holds;
+    box.className = 'hold'; box.hidden = !st.woke;
+    n.textContent = f.hold; n.title = `${f.hold} beats`;
+    const step = (label, by, word) => {
+      const b = document.createElement('button');
+      b.textContent = label; b.dataset.hold = i + label; b.disabled = by < 0 ? f.hold <= 1 : f.hold >= LONG;
+      b.setAttribute('aria-label', `Show drawing ${i + 1} for ${word}. Now ${f.hold} beats`);
+      b.onclick = () => set(by); return b;
+    };
+    box.append(step('−', -1, 'less time'), n, step('+', 1, 'longer'));
+    return box;
   }
 
   const help = () => commit(L.help(api));
@@ -507,14 +553,14 @@ function Desk(L) {
       c.width = 480; c.height = 360;
       pages.push({ k, g: c.getContext('2d'), i: -1 });
       name.value = k.name; name.maxLength = 60; name.setAttribute('aria-label', 'Name');
-      name.onchange = () => { k.name = name.value.trim() || k.name; name.value = k.name; save(); };
+      name.onchange = () => { k.name = name.value.trim() || k.name; name.value = k.name; saveBook(); };
       p.textContent = `Lesson ${k.lesson}` + (k.mood === null ? '' : ': ' + Cards[k.lesson].moods[k.mood].name);
       row.append(
         button('Draw on a copy', () => {
           if (k.lesson !== L.number) { location.href = LESSONS[k.lesson - 1].page + '#copy=' + k.id; return; }
           resume = false; $('sketchbook').close(); borrow(k);
         }, k.lesson === L.number && unkept() ? 'Replaces your unkept one. Sure?' : ''),
-        button('Save as GIF', () => exportGif(k.name, k.frames, k.fps, k.lesson)),
+        button('Save as GIF', () => exportGif(k.name, k.frames, k.fps, keptReel(k))),
         button('Delete', () => { book = book.filter(x => x !== k); saveBook(); fillBook(); render(); }, 'Delete for good?'));
       li.append(c, name, p, row);
       return li;
@@ -523,7 +569,9 @@ function Desk(L) {
   }
   const unkept = () => st.c && !st.c.kept && drawn(st.c).length > (L.given || 0);
   function borrow(k) {
-    st.c = { frames: k.frames.map(copy), fps: k.fps, kept: true };
+    // There-and-back loops become plain one-way flipbooks, so every drawing can be changed.
+    const order = L.unroll && k.mood === null && k.reel ? k.reel.filter((x, i, r) => x !== r[i - 1]) : k.frames.map((_, i) => i);
+    st.c = { frames: order.map(i => ({ ...copy(k.frames[i]), hold: k.holds && k.holds[i] })), fps: k.fps, kept: true };
     if (k.mood !== null) st.mood = k.mood;
     st.at = 'c'; st.woke = true;
     if (L.adopt) L.adopt(api, k);
@@ -531,7 +579,7 @@ function Desk(L) {
   }
   function flip(now) {
     pages.forEach(p => {
-      const i = rests(p.k.frames.length, p.k.lesson)[Math.floor(now / 1000 * p.k.fps) % rests(p.k.frames.length, p.k.lesson).length];
+      const r = keptReel(p.k), i = r[Math.floor(now / 1000 * p.k.fps) % r.length];
       if (i === p.i) return;
       p.i = i; p.g.clearRect(0, 0, 480, 360); p.g.drawImage(Ink.bitmap(p.k.frames[i], 0.6), 0, 0, 480, 360);
     });
@@ -586,7 +634,7 @@ function Desk(L) {
   const api = {
     get st() { return st; }, get cur() { return cur; }, get playing() { return playing; }, get mood() { return MOODS[st.mood]; },
     get done() { return playing && whole(T()); }, get twist() { return st.twist === null ? '' : 'Twist: ' + TWISTS[st.twist]; },
-    T, F, take, copy, drawn, nextBlank, enter, keep, reset, pip,
+    T, F, take, copy, drawn, rests, nextBlank, enter, keep, reset, pip,
     another() { deal(true); go(Math.max(0, nextBlank(true))); }
   };
 

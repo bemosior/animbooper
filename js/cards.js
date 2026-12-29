@@ -37,5 +37,24 @@ const Cards = {
     ],
     twists: ['Take out one drawing. Does it still read?', 'Let it hop as it goes.', 'Change its size on the way.', 'One line per drawing.',
       'Turn the light table off.', 'Give it a face that changes once.', 'Start on the right and travel left.', 'Same journey, two more drawings.']
+  },
+  // Lesson three: want = the kinds of timing that suit the scene (see KINDS in lesson3.js).
+  3: {
+    moods: [
+      { name: 'nodding off in a meeting', want: ['slowing', 'end', 'slow'], tip: 'Lower the eyelids a little in each drawing, and hold each one longer than the last.' },
+      { name: 'about to jump out at someone', want: ['wait'], tip: 'Hold the first drawing until it’s almost annoying.' },
+      { name: 'hearing a noise downstairs', want: ['freeze', 'wait'], tip: 'Freeze in the middle, eyes wide. Nobody hears a noise in a hurry.' },
+      { name: 'a cuckoo clock', want: ['wait', 'even'], tip: 'A long, dull tick-tock makes the cuckoo funnier.' },
+      { name: 'late, and getting later', want: ['quickening', 'flicker'], tip: 'Take one beat off each drawing as you go.' },
+      { name: 'running out of battery', want: ['slowing', 'end'], tip: 'Double the beats every time, and droop a bit more.' },
+      { name: 'having a staring contest', want: ['slow', 'wait', 'end'], tip: 'Let the only quick drawing be the blink that loses it.' },
+      { name: 'working up to an enormous sneeze', want: ['freeze', 'wait', 'quickening'], tip: 'Pause just before the sneeze. That’s where the laugh is.' },
+      { name: 'shivering', want: ['flicker'], tip: 'Give every drawing one or two beats, and shift it a tiny bit sideways.' },
+      { name: 'getting the joke, eventually', want: ['wait', 'freeze'], tip: 'Hold the blank look for a full second. That’s twelve beats.' },
+      { name: 'a dripping tap', want: ['wait', 'even'], tip: 'Let the drop hang for ages, then fall in single beats.' },
+      { name: 'seeing the bill', want: ['end', 'freeze'], tip: 'Get to the shocked face fast, then just stay there.' }
+    ],
+    twists: ['Only change the eyes.', 'Take out one drawing and make the rest do more.', 'Make one hold twice as long as feels right.', 'Fit it all into twelve beats.',
+      'One line per drawing.', 'Add one drawing that lasts a single beat.', 'Tell the same scene with only two drawings.', 'Swap your longest hold with your shortest.']
   }
 };

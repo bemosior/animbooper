@@ -4,7 +4,7 @@
   const EVEN = Array.from({ length: N }, (_, i) => i / (N - 1));
   const BRAKE = EVEN.map(t => 1 - (1 - t) ** 2);
   const at = t => X0 + (X1 - X0) * t;
-  const BLUE = '#2f86ab', RED = '#d3243f';
+  const { BLUE, RED, spot, far, mean, say, mine } = Bits;
 
   const KINDS = {
     still: ['The Houseplant', 'It hardly went anywhere. Spread the drawings out across the page.'],
@@ -21,10 +21,6 @@
     both: 'bunch them at both ends and stretch the middle', pause: 'put two drawings almost on top of each other halfway',
     back: 'make a few drawings go back the way they came', jumpy: 'mix big gaps with tiny ones'
   };
-
-  const spot = s => { const m = Ink.info(s); return m && { x: m.box.x + m.box.w / 2, y: m.box.y + m.box.h / 2, base: m.box.y + m.box.h }; };
-  const far = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
 
   function kind(frames) {
     const p = frames.map(f => spot(f.s)), gaps = p.slice(1).map((q, i) => far(p[i], q)), total = gaps.reduce((a, b) => a + b, 0);
@@ -48,12 +44,7 @@
     return { kind: k, name: KINDS[k][0], line: KINDS[k][1] };
   }
 
-  // Your blob from lesson one, if it's in this browser: small, and ready to trace.
-  let blob = null;
-  try {
-    const s = JSON.parse(localStorage.getItem('flipbook-school-1')).a.frames[0].s;
-    if (!Ink.blank(s)) blob = s;
-  } catch (e) { /* no blob yet, so a plain ball will do */ }
+  const blob = mine();
   const who = blob ? 'blob' : 'ball';
 
   const plan = d => d.st.at === 'a' ? EVEN : d.st.at === 'b' ? BRAKE : null;
@@ -68,11 +59,6 @@
       g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y + (on ? 34 : 24)); g.stroke();
     });
   }
-  const say = (g, text, x, y, colour = RED, align = 'center') => {
-    g.fillStyle = colour; g.textAlign = align;
-    g.font = '700 22px ' + getComputedStyle(document.body).fontFamily;
-    g.fillText(text, x, y);
-  };
   const xs = frames => frames.map(f => { const p = spot(f.s); return p && p.x; });
 
   Desk({
