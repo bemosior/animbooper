@@ -75,5 +75,24 @@ const Cards = {
     ],
     twists: ['Tilt it to face the way it’s going.', 'Start at the bottom of the page.', 'Go right to left.', 'Leave the page and come back.',
       'Give it a tail that follows behind.', 'Shrink it as it gets further away.', 'One line per drawing.', 'Turn the light table off.']
+  },
+  // Lesson five: squash and bounce are the levels that suit the material, 0 (none) to 2 (lots).
+  5: {
+    moods: [
+      { name: 'a bowling ball', squash: [0], bounce: [0], tip: 'Shake the whole page a little in the drawing where it lands.' },
+      { name: 'a brand-new tennis ball', squash: [0, 1], bounce: [1], tip: 'Stretch it slightly just before it hits.' },
+      { name: 'a water balloon', squash: [2], bounce: [0], tip: 'Let it wobble wide, then tall, after it lands.' },
+      { name: 'a ping-pong ball', squash: [0], bounce: [2, 1], tip: 'Keep it perfectly round, and put every hit close to the last.' },
+      { name: 'a lump of dough', squash: [2], bounce: [0], tip: 'Leave it a little flatter after every landing.' },
+      { name: 'a beach ball', squash: [1], bounce: [1, 2], tip: 'Bunch the drawings at the top, so it floats.' },
+      { name: 'a rubber superball', squash: [1], bounce: [2], tip: 'Let it bounce back almost as high as it started.' },
+      { name: 'a coconut', squash: [0], bounce: [0], tip: 'Turn it a little in every drawing, so it rolls to a stop.' },
+      { name: 'a frog', squash: [1, 2], bounce: [2, 1], tip: 'Squash it lower before it leaps than when it lands.' },
+      { name: 'a wet sponge', squash: [1, 2], bounce: [0], tip: 'Add a few drops flying off at the first hit.' },
+      { name: 'a jelly on a trampoline', squash: [2], bounce: [2], tip: 'Make it as tall in the air as it is wide on the floor.' },
+      { name: 'a football that’s lost some air', squash: [1, 2], bounce: [0, 1], tip: 'Leave a small dent in it for one drawing after the hit.' }
+    ],
+    twists: ['Give it a face that reacts.', 'Make it land on something.', 'Bounce it from right to left.', 'Add one drawing where it’s ridiculously stretched.',
+      'Give it a tail.', 'Have it stop just before the edge.', 'Swap the material halfway across.', 'One line per drawing.']
   }
 };

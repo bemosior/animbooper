@@ -5,7 +5,8 @@ const LESSONS = [
   { page: 'index.html', name: 'It’s alive!' },
   { page: 'lesson2.html', name: 'Mind the gaps' },
   { page: 'lesson3.html', name: 'Wait for it' },
-  { page: 'lesson4.html', name: 'Everything swings' }
+  { page: 'lesson4.html', name: 'Everything swings' },
+  { page: 'lesson5.html', name: 'Boing!' }
 ];
 function Desk(L) {
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" class="defs" aria-hidden="true">
@@ -301,8 +302,8 @@ function Desk(L) {
       [392, 523, 659, 1046].forEach((f, i) => pip(f, i * 0.07, 0.2, f * 1.04));
     }, 650);
   }
-  function burst() {
-    const m = Ink.info(st.a.frames[0].s).box, k = $('paper').clientWidth / Ink.W, b = $('burst');
+  function burst(big) { // `big` fills the page instead of ringing the first drawing
+    const m = big ? { x: 200, y: 120, w: 400, h: 330 } : Ink.info(st.a.frames[0].s).box, k = $('paper').clientWidth / Ink.W, b = $('burst');
     b.style.left = (m.x + m.w / 2) * k + 'px'; b.style.top = (m.y + m.h / 2) * k + 'px';
     b.replaceChildren(...Array.from({ length: 16 }, (_, i) => {
       const el = document.createElement('i'), a = i / 16 * Math.PI * 2;
@@ -366,7 +367,7 @@ function Desk(L) {
     pip(523, 0, 0.12); pip(784, 0.09, 0.22);
     if (L.finale && mood !== null && st.seen.length === 1) {
       [523, 659, 784, 1046, 1318].forEach((f, i) => pip(f, 0.3 + i * 0.09, 0.25));
-      if (!calm) burst();
+      if (!calm) burst(true);
     }
     render();
   }
