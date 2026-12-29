@@ -1,0 +1,160 @@
+/* Ink: strokes, drawings and how different two drawings are.
+   A drawing is an immutable array of strokes, so its array can key the bitmap cache.
+   A stroke is { t: 'ink' | 'paint' | 'erase', c: colour, p: [x, y, width, x, y, width, ...] }.
+   Plain script (not a module) so the site opens straight from the file system. */
+const Ink = (() => {
+  const W = 800, H = 600;
+
+  function canvas(scale) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * scale);
+    c.height = Math.round(H * scale);
+    const g = c.getContext('2d');
+    g.scale(scale, scale);
+    g.lineCap = g.lineJoin = 'round';
+    return { c, g };
+  }
+
+  function wipe(layer) {
+    layer.g.save();
+    layer.g.setTransform(1, 0, 0, 1, 0, 0);
+    layer.g.clearRect(0, 0, layer.c.width, layer.c.height);
+    layer.g.restore();
+  }
+
+  // Draw stroke `s` from point index `from` onward, on one context.
+  function trail(g, s, from) {
+    const p = s.p, n = p.length / 3;
+    g.globalCompositeOperation = s.t === 'erase' ? 'destination-out' : 'source-over';
+    g.strokeStyle = g.fillStyle = s.t === 'erase' ? '#000' : s.c;
+    if (n === 1) {
+      g.beginPath(); g.arc(p[0], p[1], p[2] * 0.75, 0, 7); g.fill();
+    }
+    for (let i = Math.max(1, from); i < n; i++) {
+      const a = (i - 1) * 3, b = i * 3, z = (i - 2) * 3;
+      const sx = i > 1 ? (p[z] + p[a]) / 2 : p[a], sy = i > 1 ? (p[z + 1] + p[a + 1]) / 2 : p[a + 1];
+      g.lineWidth = (p[a + 2] + p[b + 2]) / 2;
+      g.beginPath();
+      g.moveTo(sx, sy);
+      g.quadraticCurveTo(p[a], p[a + 1], (p[a] + p[b]) / 2, (p[a + 1] + p[b + 1]) / 2);
+      if (i === n - 1) g.lineTo(p[b], p[b + 1]);
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  // Paint always sits under ink; the eraser cuts through both.
+  function lay(layers, s, from = 0) {
+    if (s.t !== 'ink') trail(layers.paint.g, s, from);
+    if (s.t !== 'paint') trail(layers.ink.g, s, from);
+  }
+
+  function layers(scale) { return { ink: canvas(scale), paint: canvas(scale), scale }; }
+
+  function fill(ls, drawing) {
+    wipe(ls.ink); wipe(ls.paint);
+    drawing.forEach(s => lay(ls, s));
+  }
+
+  const scratch = {}, caches = {};
+  function bitmap(drawing, scale) {
+    const cache = caches[scale] || (caches[scale] = new WeakMap());
+    let hit = cache.get(drawing);
+    if (!hit) {
+      const ls = scratch[scale] || (scratch[scale] = layers(scale));
+      fill(ls, drawing);
+      const out = canvas(scale);
+      out.g.drawImage(ls.paint.c, 0, 0, W, H);
+      out.g.drawImage(ls.ink.c, 0, 0, W, H);
+      cache.set(drawing, hit = out.c);
+    }
+    return hit;
+  }
+  function forget(drawing) { Object.values(caches).forEach(c => c.delete(drawing)); }
+
+  // One-colour version for the light table. Lines only, unless there are no lines.
+  function ghost(drawing, scale, colour) {
+    const lines = drawing.filter(s => s.t !== 'paint');
+    const out = canvas(scale);
+    out.g.drawImage(bitmap(lines.some(s => s.t === 'ink') ? lines : drawing, scale), 0, 0, W, H);
+    out.g.globalCompositeOperation = 'source-in';
+    out.g.fillStyle = colour;
+    out.g.fillRect(0, 0, W, H);
+    return out.c;
+  }
+
+  /* Measuring: where the lines are, on a coarse grid of 5-unit cells. */
+  const GW = 160, GH = 120, CELL = W / GW;
+  const infos = new WeakMap();
+  let grid;
+  function info(drawing) {
+    if (infos.has(drawing)) return infos.get(drawing);
+    grid = grid || (() => {
+      const c = document.createElement('canvas'); c.width = GW; c.height = GH;
+      return c.getContext('2d', { willReadFrequently: true });
+    })();
+    grid.clearRect(0, 0, GW, GH);
+    grid.drawImage(ghost(drawing, 0.4, '#000'), 0, 0, GW, GH);
+    const px = grid.getImageData(0, 0, GW, GH).data;
+    const dist = new Float32Array(GW * GH).fill(1e4), cells = [];
+    let x0 = GW, y0 = GH, x1 = -1, y1 = -1;
+    for (let i = 0; i < GW * GH; i++) if (px[i * 4 + 3] > 70) {
+      const x = i % GW, y = (i / GW) | 0;
+      dist[i] = 0; cells.push(i);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    // Two-pass distance transform: how far each cell is from the nearest line.
+    const at = (x, y) => x < 0 || y < 0 || x >= GW || y >= GH ? 1e4 : dist[y * GW + x];
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++)
+      dist[y * GW + x] = Math.min(at(x, y), at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.41, at(x + 1, y - 1) + 1.41);
+    for (let y = GH - 1; y >= 0; y--) for (let x = GW - 1; x >= 0; x--)
+      dist[y * GW + x] = Math.min(at(x, y), at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.41, at(x - 1, y + 1) + 1.41);
+    const out = cells.length ? {
+      dist, cells,
+      box: { x: x0 * CELL, y: y0 * CELL, w: (x1 - x0 + 1) * CELL, h: (y1 - y0 + 1) * CELL }
+    } : null;
+    infos.set(drawing, out);
+    return out;
+  }
+  const blank = d => !info(d);
+
+  // Average distance from a line in one drawing to the nearest line in the other.
+  function gap(a, b) {
+    const A = info(a), B = info(b);
+    if (!A || !B) return null;
+    const one = (P, Q) => P.cells.reduce((sum, i) => sum + Q.dist[i], 0) / P.cells.length;
+    return (one(A, B) + one(B, A)) / 2 * CELL;
+  }
+
+  /* The helping hand: a starter blob, and a wobbly retrace of any drawing. */
+  function starter() {
+    const ring = [], bumps = [Math.random() * 6, Math.random() * 6];
+    for (let i = 0; i <= 46; i++) {
+      const a = -1.7 + i / 45 * Math.PI * 2;
+      const r = 1 + 0.06 * Math.sin(a * 3 + bumps[0]) + 0.04 * Math.sin(a * 2 + bumps[1]);
+      ring.push(400 + Math.cos(a) * 150 * r, 350 + Math.sin(a) * 135 * r, 8 + 2.5 * Math.sin(a * 2));
+    }
+    const c = '#1d1b4c';
+    return [
+      { t: 'ink', c, p: ring },
+      { t: 'ink', c, p: [352, 325, 17] }, { t: 'ink', c, p: [442, 322, 17] },
+      { t: 'ink', c, p: [376, 372, 7, 392, 383, 8, 410, 383, 8, 424, 370, 7] }
+    ];
+  }
+  function retrace(drawing, sx = 1, sy = 1) {
+    const m = info(drawing); if (!m) return starter();
+    const cx = m.box.x + m.box.w / 2, base = m.box.y + m.box.h, r = () => Math.random() * 6.28;
+    const k = [r(), r(), r(), r()];
+    return drawing.map(s => ({
+      t: s.t, c: s.c, p: s.p.map((v, i, p) => {
+        const j = i % 3; if (j === 2) return v;
+        const x = p[i - j], y = p[i - j + 1];
+        return Math.round(j === 0
+          ? cx + (x - cx) * sx + 5 * Math.sin(y * 0.021 + k[0]) + 3 * Math.sin(x * 0.034 + k[1])
+          : base + (y - base) * sy + 5 * Math.sin(x * 0.019 + k[2]) + 3 * Math.sin(y * 0.037 + k[3]));
+      })
+    }));
+  }
+
+  return { W, H, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter };
+})();
