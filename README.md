@@ -18,6 +18,8 @@ Learn animation by drawing it. Open `index.html` in a browser; there is nothing 
 - `js/lesson9.js`: "Look over here", about staging: where to look, and how close to stand
 - `js/lesson10.js`: "Too much", about exaggeration
 - `js/lesson11.js`: "Meanwhile…", about secondary action
+- `js/lesson12.js`: "Ten seconds", about the capstone: a ten-second film, from storyboard to premiere
+- `js/premiere.js`: the capstone's cinema, with curtains, titles and music made from the drawings
 - `css/style.css`: all styling
 
 Drawings are kept in the browser's local storage.

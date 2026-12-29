@@ -208,5 +208,24 @@ const Cards = {
     ],
     twists: ['Use one colour that’s nowhere else.', 'Put it on the ground, not on the blob.', 'Make it stop halfway across.', 'Use only two lines per drawing.',
       'Have it happen behind its back.', 'Make it contradict the face.', 'Let it go wrong in the last drawing.', 'Do it twice as fast as the walk.']
+  },
+  // Lesson twelve: stories for the film. tip = a way it could end.
+  12: {
+    moods: [
+      { name: 'trying to catch a butterfly', want: [], tip: 'It could give up, and the butterfly lands on its nose.' },
+      { name: 'posting a letter in a gale', want: [], tip: 'The letter could blow back, or the postbox could blow away.' },
+      { name: 'learning to ride a bicycle', want: [], tip: 'It could finally get it right, and not know how to stop.' },
+      { name: 'making the tallest sandwich in the world', want: [], tip: 'One last olive could be one too many.' },
+      { name: 'sharing a bench with a very large bird', want: [], tip: 'They could end up sharing lunch, or the bird could be lunch-shaped trouble.' },
+      { name: 'looking for its glasses', want: [], tip: 'They could be on its head. They usually are.' },
+      { name: 'trying to reach the top shelf', want: [], tip: 'The whole shelf could come down to meet it.' },
+      { name: 'teaching a rock to fetch', want: [], tip: 'The rock could surprise everybody.' },
+      { name: 'building a snowman on a warm day', want: [], tip: 'It could be left holding the carrot.' },
+      { name: 'on the wrong side of a very big puddle', want: [], tip: 'The puddle could turn out to be ankle deep. Or not.' },
+      { name: 'the only one awake at night', want: [], tip: 'Something small could turn up to keep it company.' },
+      { name: 'growing a very unusual plant', want: [], tip: 'The plant could have plans of its own.' }
+    ],
+    twists: ['No faces.', 'It all happens in one place.', 'The ending is the beginning again.', 'Only one colour, and only at the end.',
+      'Something falls from the sky.', 'We never see the most important thing.', 'Everything goes from right to left.', 'It’s all happening to somebody very small.']
   }
 };
