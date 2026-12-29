@@ -151,5 +151,24 @@ const Cards = {
     ],
     twists: ['No face at all.', 'Only curved lines.', 'Only straight lines.', 'Give it very long arms.',
       'Fit the last pose right into one corner.', 'Use only two poses.', 'Give it something to hold.', 'Turn it to face the other way.']
+  },
+  // Lesson nine: want = the kinds of shot order that suit the story (see KINDS in lesson9.js).
+  9: {
+    moods: [
+      { name: 'lost in the desert', want: ['away', 'wide'], tip: 'End on a page that’s nearly empty, with the blob as small as you dare.' },
+      { name: 'finding the very last biscuit', want: ['closer', 'peek'], tip: 'Finish so close that only its eyes and the biscuit fit.' },
+      { name: 'not alone in the house', want: ['closer', 'peek'], tip: 'Leave a big dark space behind it in the first shot.' },
+      { name: 'a tiny king', want: ['away'], tip: 'Start close, so it looks important. Then show us the size of the throne.' },
+      { name: 'about to fall in love', want: ['closer'], tip: 'Get a little closer each time, and lose the background.' },
+      { name: 'stuck on the moon', want: ['away', 'wide'], tip: 'Save the Earth for the last shot, far away and small.' },
+      { name: 'playing hide and seek badly', want: ['away', 'peek'], tip: 'Show us its confident face first, then how much of it is sticking out.' },
+      { name: 'telling a lie', want: ['closer'], tip: 'Creep closer until we can see it sweating.' },
+      { name: 'having its passport photo taken', want: ['steady'], tip: 'Don’t move the camera at all. Let the face do the work.' },
+      { name: 'hearing an odd noise', want: ['peek', 'closer'], tip: 'Cut in close for the ears, then back out to see what it was.' },
+      { name: 'the only one who came to the party', want: ['away'], tip: 'Start on its party hat. End on all the empty chairs.' },
+      { name: 'on stage, telling jokes', want: ['steady', 'peek'], tip: 'Keep the camera where the audience would sit.' }
+    ],
+    twists: ['Paint the background in one colour only.', 'Never show the whole face.', 'Look down on everything from above.', 'Put it right at the edge of the page.',
+      'Have it look at something we can’t see.', 'Use only two shots.', 'Leave more than half of every page empty.', 'Hide something in the background.']
   }
 };

@@ -9,7 +9,8 @@ const LESSONS = [
   { page: 'lesson5.html', name: 'Boing!' },
   { page: 'lesson6.html', name: 'Ready, steady…' },
   { page: 'lesson7.html', name: 'The tail end' },
-  { page: 'lesson8.html', name: 'Strike a pose' }
+  { page: 'lesson8.html', name: 'Strike a pose' },
+  { page: 'lesson9.html', name: 'Look over here' }
 ];
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 function Desk(L) {
