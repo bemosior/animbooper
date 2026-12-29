@@ -11,7 +11,8 @@ const LESSONS = [
   { page: 'lesson7.html', name: 'The tail end' },
   { page: 'lesson8.html', name: 'Strike a pose' },
   { page: 'lesson9.html', name: 'Look over here' },
-  { page: 'lesson10.html', name: 'Too much' }
+  { page: 'lesson10.html', name: 'Too much' },
+  { page: 'lesson11.html', name: 'Meanwhile…' }
 ];
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 function Desk(L) {
@@ -108,7 +109,7 @@ function Desk(L) {
   const whole = t => drawn(t).length === t.frames.length;
 
   try {
-    const old = JSON.parse(localStorage.getItem(KEY));
+    const old = Ink.thaw(localStorage.getItem(KEY));
     if (old && old.v === 1) {
       st = Object.assign(st, old);
       ['a', 'b', 'c'].forEach(k => st[k] && st[k].frames.forEach(f => { f.back = []; f.fwd = []; }));
@@ -120,11 +121,11 @@ function Desk(L) {
   function openStore() {
     try {
       const own = localStorage.getItem(BOOK);
-      if (own) book = JSON.parse(own);
+      if (own) book = Ink.thaw(own);
       else {
-        const one = JSON.parse(localStorage.getItem('flipbook-school-1'));
+        const one = Ink.thaw(localStorage.getItem('flipbook-school-1'));
         book = ((one && one.book) || []).map(k => ({ lesson: 1, ...k }));
-        if (book.length) localStorage.setItem(BOOK, JSON.stringify(book));
+        if (book.length) localStorage.setItem(BOOK, Ink.freeze(book));
       }
     } catch (e) { /* keep whatever is in memory */ }
   }
@@ -133,8 +134,8 @@ function Desk(L) {
 
   const slim = t => t && { ...t, frames: t.frames.map(f => ({ s: f.s, hold: f.hold, base: f.base, note: f.note })) };
   function store(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-    catch (e) { toast('This browser couldn’t save that. Your drawings will last until you close the page.'); return false; }
+    try { localStorage.setItem(key, Ink.freeze(value)); return true; }
+    catch (e) { toast(book.length > 5 ? 'There’s no room left to save. Delete a few sketchbook pages to make some.' : 'This browser couldn’t save that. Your drawings will last until you close the page.'); return false; }
   }
   const save = () => store(KEY, { v: 1, ...st, a: slim(st.a), b: slim(st.b), c: slim(st.c) });
   const saveBook = () => store(BOOK, book);
@@ -548,7 +549,12 @@ function Desk(L) {
 
   /* ---------- sketchbook ---------- */
   let pages = [], resume = false;
-  $('sketchbook').addEventListener('close', () => { if (resume) play(); resume = false; });
+  $('sketchbook').addEventListener('close', () => {
+    // Let go of the little pictures; a full sketchbook holds a lot of them.
+    const held = new Set(['a', 'b', 'c'].flatMap(k => st[k] ? st[k].frames.map(f => f.s) : []));
+    book.forEach(k => k.frames.forEach(s => held.has(s) || Ink.forget(s))); pages = [];
+    if (resume) play(); resume = false;
+  });
   function openBook() {
     if (stroke) return;
     openStore();
@@ -591,8 +597,9 @@ function Desk(L) {
   }
   function flip(now) {
     pages.forEach(p => {
-      const r = keptReel(p.k), i = r[Math.floor(now / 1000 * p.k.fps) % r.length];
+      const beats = keptReel(p.k), i = beats[Math.floor(now / 1000 * p.k.fps) % beats.length];
       if (i === p.i) return;
+      const r = p.g.canvas.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
       p.i = i; p.g.clearRect(0, 0, 480, 360); p.g.drawImage(Ink.bitmap(p.k.frames[i], 0.6), 0, 0, 480, 360);
     });
   }

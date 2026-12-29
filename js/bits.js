@@ -27,7 +27,7 @@ const Bits = (() => {
   // The blob from lesson one, if it's in this browser.
   function mine() {
     try {
-      const s = JSON.parse(localStorage.getItem('flipbook-school-1')).a.frames[0].s;
+      const s = Ink.thaw(localStorage.getItem('flipbook-school-1')).a.frames[0].s;
       return Ink.blank(s) ? null : s;
     } catch (e) { return null; }
   }

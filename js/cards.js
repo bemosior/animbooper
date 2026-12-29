@@ -189,5 +189,24 @@ const Cards = {
     ],
     twists: ['Exaggerate only the hands.', 'Get smaller, not bigger.', 'Keep the eyes exactly the same.', 'Go off two edges at once.',
       'Use a colour for the biggest moment only.', 'Make the first drawing even calmer.', 'One line per drawing.', 'Go so far that it isn’t a blob any more.']
+  },
+  // Lesson eleven: want = how busy the extra action should be (see KINDS in lesson11.js).
+  11: {
+    moods: [
+      { name: 'walking home with brilliant news', want: ['helper', 'busy'], tip: 'Let its arms swing higher with every step.' },
+      { name: 'walking home in the rain', want: ['helper', 'hint'], tip: 'A few drops bouncing off its head will do.' },
+      { name: 'walking past a sleeping dog', want: ['hint'], tip: 'Just the eyes, checking the dog in each drawing.' },
+      { name: 'walking and texting', want: ['hint', 'helper'], tip: 'Keep the phone still and let only the thumbs move.' },
+      { name: 'carrying a very full cup of tea', want: ['helper', 'hint'], tip: 'Tilt the tea against every bounce, and spill one drop.' },
+      { name: 'late, and buttering toast on the way', want: ['busy', 'helper'], tip: 'Crumbs. Lots of crumbs.' },
+      { name: 'being followed by a duck', want: ['helper', 'busy'], tip: 'Have the duck bounce when the blob doesn’t.' },
+      { name: 'whistling so nobody suspects anything', want: ['helper'], tip: 'Let each note float up and wobble as it goes.' },
+      { name: 'trying to keep a wasp away', want: ['busy'], tip: 'Send the wasp all the way round, and let the arms chase it.' },
+      { name: 'walking to the dentist', want: ['hint'], tip: 'One bead of sweat, sliding down very slowly.' },
+      { name: 'showing off new shoes', want: ['helper', 'hint'], tip: 'A sparkle on a different shoe each time.' },
+      { name: 'thinking about lunch', want: ['hint', 'helper'], tip: 'A thought bubble with a sandwich in it that slowly gets a bite taken out.' }
+    ],
+    twists: ['Use one colour that’s nowhere else.', 'Put it on the ground, not on the blob.', 'Make it stop halfway across.', 'Use only two lines per drawing.',
+      'Have it happen behind its back.', 'Make it contradict the face.', 'Let it go wrong in the last drawing.', 'Do it twice as fast as the walk.']
   }
 };

@@ -200,5 +200,17 @@ const Ink = (() => {
     }));
   }
 
-  return { W, H, place, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter, shadow };
+  /* Saving: each number becomes one character (positions as steps from the last point), about a
+     quarter of the space, so a full sketchbook still fits in the browser. Older saves read as they are. */
+  const ZERO = 0x4000;
+  const pack = p => String.fromCharCode(...p.map((v, i) => ZERO + Math.round(i % 3 === 2 ? v * 10 : v - (i > 2 ? Math.round(p[i - 3]) : 0))));
+  function unpack(text) {
+    const p = [];
+    for (let i = 0; i < text.length; i++) { const v = text.charCodeAt(i) - ZERO; p.push(i % 3 === 2 ? v / 10 : v + (i > 2 ? p[i - 3] : 0)); }
+    return p;
+  }
+  const freeze = value => JSON.stringify(value, (k, v) => k === 'p' && Array.isArray(v) ? pack(v.length < 60000 ? v : v.slice(0, 60000)) : v);
+  const thaw = text => JSON.parse(text, (k, v) => k === 'p' && typeof v === 'string' ? unpack(v) : v);
+
+  return { W, H, place, layers, fill, lay, bitmap, forget, ghost, info, blank, gap, retrace, starter, shadow, freeze, thaw };
 })();
